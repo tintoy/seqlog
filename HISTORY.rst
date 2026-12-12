@@ -2,6 +2,11 @@
 History
 =======
 
+0.5.1
+-----
+
+* Configurable HTTP timeout for the Seq ingestion endpoint (tintoy/seqlog#96).
+
 0.5.0 (2024-12-20)
 --------------------
 

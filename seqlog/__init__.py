@@ -7,7 +7,7 @@ import warnings
 
 import yaml
 
-from seqlog.structured_logging import StructuredLogger, StructuredRootLogger, _override_root_logger
+from seqlog.structured_logging import DEFAULT_REQUEST_TIMEOUT, StructuredLogger, StructuredRootLogger, _override_root_logger
 from seqlog.structured_logging import SeqLogHandler, ConsoleStructuredLogHandler
 from seqlog.structured_logging import get_global_log_properties as _get_global_log_properties
 from seqlog.structured_logging import set_global_log_properties as _set_global_log_properties
@@ -19,6 +19,10 @@ __author__ = 'Adam Friedman'
 __email__ = 'tintoy@tintoy.io'
 __version__ = '0.5.0'
 
+"""
+The default timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint.
+"""
+DEFAULT_REQUEST_TIMEOUT = 90
 
 def configure_from_file(file_name):
     """
@@ -56,6 +60,7 @@ def log_to_seq(server_url, api_key=None, level=logging.WARNING,
                additional_handlers=None, override_root_logger=False,
                json_encoder_class=None, support_extra_properties=False,
                support_stack_info=False,
+               request_timeout=DEFAULT_REQUEST_TIMEOUT,
                ignore_seq_submission_errors=False,
                use_clef=False,
                **kwargs):
@@ -78,6 +83,8 @@ def log_to_seq(server_url, api_key=None, level=logging.WARNING,
     :type support_extra_properties: bool
     :param support_stack_info: Support attaching of stack-trace information (if available) to log records?
     :type support_stack_info: bool
+    :param request_timeout: The timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint (pass None to disable timeouts).
+    :type request_timeout: int
     :param ignore_seq_submission_errors: Ignore errors encountered while sending log records to Seq?
     :type ignore_seq_submission_errors: bool
     :param use_clef: use more modern format to send events to Seq
@@ -93,7 +100,7 @@ def log_to_seq(server_url, api_key=None, level=logging.WARNING,
     log_handlers = [
         SeqLogHandler(server_url, api_key, batch_size, auto_flush_timeout, json_encoder_class,
                       support_extra_properties=support_extra_properties, support_stack_info=support_stack_info,
-                      use_clef=use_clef, ignore_seq_submission_errors=ignore_seq_submission_errors)
+                      use_clef=use_clef, request_timeout=request_timeout, ignore_seq_submission_errors=ignore_seq_submission_errors)
     ]
 
     if additional_handlers:
