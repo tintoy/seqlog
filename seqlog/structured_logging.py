@@ -18,6 +18,11 @@ import requests
 
 from seqlog.consumer import QueueConsumer
 
+"""
+The default timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint.
+"""
+DEFAULT_REQUEST_TIMEOUT = 90
+
 # Well-known keyword arguments used by the logging system.
 _well_known_logger_kwargs = {"extra", "exc_info", "func", "sinfo"}
 
@@ -377,8 +382,8 @@ class SeqLogHandler(BaseStructuredLogHandler):
     """
 
     def __init__(self, server_url, api_key=None, batch_size=10, auto_flush_timeout=None, json_encoder_class=None,
-                 use_clef: bool = False, ignore_seq_submission_errors: bool = False, support_stack_info: bool = False,
-                 support_extra_properties: bool = False, **kwargs):
+                 use_clef: bool = False, request_timeout=DEFAULT_REQUEST_TIMEOUT, ignore_seq_submission_errors: bool = False,
+                 support_stack_info: bool = False, support_extra_properties: bool = False, **kwargs):
         """
         Create a new `SeqLogHandler`.
 
@@ -389,6 +394,7 @@ class SeqLogHandler(BaseStructuredLogHandler):
                                    the current batch is automatically flushed.
         :param json_encoder_class: The custom JSON encoder class (or fully-qualified class name), if any, to use.
         :param use_clef: whether to use the CLEF format
+        :param request_timeout: The timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint.
         :param ignore_seq_submission_errors: whether to ignore failures to send logs to Seq
         :param support_stack_info: whether to recognize stack_info as an alternative to exc_info (with some limitations)
         :param support_extra_properties: whether to natively recognize kwargs (if True) or supply them as extra
@@ -407,6 +413,7 @@ class SeqLogHandler(BaseStructuredLogHandler):
             self.server_url = server_url + 'api/events/raw'
 
         self.support_stack_info = support_stack_info
+        self.request_timeout = request_timeout
         self.ignore_seq_submission_errors = ignore_seq_submission_errors
         self.session = requests.Session()
 
@@ -416,6 +423,7 @@ class SeqLogHandler(BaseStructuredLogHandler):
         json_encoder_class = json_encoder_class or json.encoder.JSONEncoder
         self.json_encoder_class = _ensure_class(json_encoder_class, compatible_class=json.encoder.JSONEncoder)
         self.use_clef = use_clef
+
         self.log_queue = Queue()
         self.consumer = QueueConsumer(
             name="SeqLogHandler",
@@ -492,7 +500,8 @@ class SeqLogHandler(BaseStructuredLogHandler):
                 self.server_url,
                 data=request_body_json,
                 headers={'Content-Type': "application/vnd.serilog.clef" if self.use_clef else 'application/json'},
-                stream=True  # prevent '362'
+                stream=True,  # prevent '362'
+                timeout=self.request_timeout
             )
             response.raise_for_status()
         except requests.RequestException as requestFailed:
