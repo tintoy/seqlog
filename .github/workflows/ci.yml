@@ -14,10 +14,12 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
+        # TODO: Revise minimum supported version of Python for Seqlog (so we can use the latest version of Ubuntu for our CI runners).
+        # See tintoy/seqlog#97 for details.
         python-version:
           - "3.9.25"
           - "3.10.22"
