@@ -497,7 +497,7 @@ class SeqLogHandler(BaseStructuredLogHandler):
                 self.server_url,
                 data=request_body_json,
                 headers={'Content-Type': "application/vnd.serilog.clef" if self.use_clef else 'application/json'},
-                stream=True  # prevent '362',
+                stream=True, # prevent '362'
                 timeout=self.request_timeout
             )
             response.raise_for_status()

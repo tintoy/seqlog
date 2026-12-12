@@ -7,7 +7,7 @@ import warnings
 
 import yaml
 
-from seqlog.structured_logging import DEFAULT_REQUEST_TIMEOUT, StructuredLogger, StructuredRootLogger, _override_root_logger
+from seqlog.structured_logging import StructuredLogger, _override_root_logger
 from seqlog.structured_logging import SeqLogHandler, ConsoleStructuredLogHandler
 from seqlog.structured_logging import get_global_log_properties as _get_global_log_properties
 from seqlog.structured_logging import set_global_log_properties as _set_global_log_properties
@@ -23,6 +23,7 @@ __version__ = '0.5.0'
 The default timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint.
 """
 DEFAULT_REQUEST_TIMEOUT = 90
+
 
 def configure_from_file(file_name):
     """
@@ -193,4 +194,3 @@ def clear_global_log_properties():
     """
 
     _clear_global_log_properties()
-
