@@ -16,8 +16,12 @@ from dateutil.tz import tzlocal
 from queue import Queue
 import requests
 
-from seqlog import DEFAULT_REQUEST_TIMEOUT
 from seqlog.consumer import QueueConsumer
+
+"""
+The default timeout, in seconds, for HTTP POST requests to the Seq ingestion endpoint.
+"""
+DEFAULT_REQUEST_TIMEOUT = 90
 
 # Well-known keyword arguments used by the logging system.
 _well_known_logger_kwargs = {"extra", "exc_info", "func", "sinfo"}
@@ -419,7 +423,6 @@ class SeqLogHandler(BaseStructuredLogHandler):
         json_encoder_class = json_encoder_class or json.encoder.JSONEncoder
         self.json_encoder_class = _ensure_class(json_encoder_class, compatible_class=json.encoder.JSONEncoder)
         self.use_clef = use_clef
-        
 
         self.log_queue = Queue()
         self.consumer = QueueConsumer(
@@ -497,7 +500,7 @@ class SeqLogHandler(BaseStructuredLogHandler):
                 self.server_url,
                 data=request_body_json,
                 headers={'Content-Type': "application/vnd.serilog.clef" if self.use_clef else 'application/json'},
-                stream=True, # prevent '362'
+                stream=True,  # prevent '362'
                 timeout=self.request_timeout
             )
             response.raise_for_status()
